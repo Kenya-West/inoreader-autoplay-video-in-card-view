@@ -29,7 +29,10 @@
   "homepageURL": "https://github.com/Kenya-West/inoreader-autoplay-video-in-card-view",
   "supportURL": "https://github.com/Kenya-West/inoreader-autoplay-video-in-card-view/issues",
   "grant": [
-    "GM.xmlHttpRequest"
+    "GM.xmlHttpRequest",
+    "GM_getValue",
+    "GM_setValue",
+    "GM_registerMenuCommand"
   ],
   "connect": [
     "t.me"

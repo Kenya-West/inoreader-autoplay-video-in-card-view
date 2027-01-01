@@ -1,3 +1,4 @@
+import { setupAudio } from "./audio";
 import { embed, mediaUrl, postId } from "./telegram";
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -30,6 +31,7 @@ type Preview = {
   resize?: ResizeObserver;
 };
 let current: Preview | undefined;
+const applyAudio = setupAudio(() => current?.player);
 
 function stop(preview?: Preview) {
   if (!preview) return;
@@ -57,12 +59,11 @@ async function start(preview: Preview) {
   preview.player = player;
   player.className = "kw-telegram-preview";
   player.setAttribute("aria-label", "Telegram video preview");
-  player.muted = true;
+  applyAudio(player);
   player.loop = true;
   player.controls = true;
   player.playsInline = true;
   player.preload = "metadata";
-  player.volume = 0.6;
   for (const type of ["mousedown", "click", "dblclick"]) {
     player.addEventListener(type, event => event.stopPropagation());
   }
@@ -72,8 +73,17 @@ async function start(preview: Preview) {
   player.addEventListener("error", () => stop(preview), { once: true });
   place(preview, active.slot);
   player.src = src;
-  // If autoplay is blocked the native controls are still available.
-  if (!reducedMotion.matches) player.play().catch(() => {});
+  if (reducedMotion.matches) return;
+  try {
+    await player.play();
+  } catch (error) {
+    // Browsers may require a user gesture before allowing sound. Retry only
+    // this player, without changing the saved preference for the next card.
+    if ((error as DOMException).name !== "NotAllowedError" || player.muted ||
+        preview.player !== player || reducedMotion.matches) return;
+    player.muted = true;
+    await player.play();
+  }
 }
 
 function place(preview: Preview, slot?: HTMLVideoElement) {

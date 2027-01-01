@@ -1,8 +1,14 @@
 # Autoplay Telegram videos in Inoreader cards
 
-Select a video card from a Telegram RSS-Bridge feed in **Cards** view (shortcut **4**). Press **Enter** to move the looping video into the article preview and **Esc** to return it to the card. Only one player runs at a time. Use the native player controls to pause it or turn on sound. Selecting another card or hiding the tab stops the preview.
+Select a video card from a Telegram RSS-Bridge feed in **Cards** view (shortcut **4**). Press **Enter** to move the looping video into the article preview and **Esc** to return it to the card. Only one player runs at a time. Selecting another card or hiding the tab stops the preview.
 
 The script requests the selected public post’s embed directly from `t.me` without cookies. It plays the video from Telegram’s CDN and keeps the cover in place if playback is unavailable. With reduced motion enabled the player waits for you to start it.
+
+## Sound and volume
+
+Videos start with **sound on at 65% volume**. On Inoreader, open the **Tampermonkey** menu and choose **Turn autoplay sound off/on** or **Set autoplay volume** (0–100%). These settings apply to the current video and are saved for future previews. The player’s own controls change only the current video.
+
+If your browser blocks autoplay with sound, the video starts muted instead. Use the player controls to unmute it.
 
 ## Install
 

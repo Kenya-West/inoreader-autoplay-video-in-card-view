@@ -32,6 +32,7 @@ test("previews only the latest selection, follows the cover and stops on article
       requests.push(route.request().url());
       video.resolve(route);
     });
+    await page.keyboard.press("Shift"); // Activate the page for audible autoplay.
     await select(page, "one");
     const slow = await first.promise;
     assert.equal(slow.request().url(), "https://t.me/fixture/1?embed=1");
@@ -43,8 +44,8 @@ test("previews only the latest selection, follows the cover and stops on article
     await player.waitFor();
     await video.promise;
     assert.deepEqual(requests, ["https://cdn1.telesco.pe/2.mp4"]);
-    assert.deepEqual(await player.evaluate(el => [el.muted, el.loop, el.controls, el.src]),
-      [true, true, true, "https://cdn1.telesco.pe/2.mp4"]);
+    assert.deepEqual(await player.evaluate(el => [el.muted, el.volume, el.loop, el.controls, el.src]),
+      [false, 0.65, true, true, "https://cdn1.telesco.pe/2.mp4"]);
     await page.locator("#two .article_tile_picture").evaluate(box => { box.style.height = "170px"; });
     await page.waitForFunction(() => document.querySelector("#two video")?.offsetHeight === 170);
     assert.equal(await page.locator("video").count(), 1);
@@ -77,7 +78,7 @@ test("Enter hands the playing card to the article and Escape returns it without 
     const modal = page.locator("#article_dialog .article_content video");
     assert.equal(await modal.evaluate((v, original) => v === original, player), true);
     assert.equal(await page.locator("video").count(), 1);
-    assert.deepEqual(await player.evaluate(v => [v.paused, v.volume, v.controls]), [false, 0.3, true]);
+    assert.deepEqual(await player.evaluate(v => [v.paused, v.muted, v.volume, v.controls]), [false, false, 0.3, true]);
     await modal.focus();
     await page.keyboard.press("Escape");
     assert.equal(await card.evaluate((v, original) => v === original, player), true);
