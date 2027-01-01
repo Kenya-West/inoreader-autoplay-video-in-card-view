@@ -60,6 +60,57 @@ test("previews only the latest selection, follows the cover and stops on article
   });
 });
 
+test("Enter hands the playing card to the article and Escape returns it without a second player", { timeout: 16000 }, async () => {
+  await withFixture(fixture, async page => {
+    let embeds = 0;
+    await page.context().route("https://t.me/**", route => {
+      embeds++;
+      return answer(route, 1);
+    });
+    // Hold both downloads open so play() is pending but paused reflects playback intent.
+    await page.route("**/*.mp4", () => {});
+    await select(page, "one");
+    const card = page.locator("#one video");
+    const player = await card.elementHandle();
+    await player.evaluate(v => { v.volume = 0.3; });
+    await page.keyboard.press("Enter");
+    const modal = page.locator("#article_dialog .article_content video");
+    assert.equal(await modal.evaluate((v, original) => v === original, player), true);
+    assert.equal(await page.locator("video").count(), 1);
+    assert.deepEqual(await player.evaluate(v => [v.paused, v.volume, v.controls]), [false, 0.3, true]);
+    await modal.focus();
+    await page.keyboard.press("Escape");
+    assert.equal(await card.evaluate((v, original) => v === original, player), true);
+    assert.equal(await player.evaluate(v => v.paused), false);
+    await player.evaluate(v => v.pause());
+    await page.keyboard.press("Enter");
+    assert.equal(await modal.evaluate(v => v.paused), true);
+    assert.equal(embeds, 1);
+  });
+});
+
+test("an embed arriving after Enter plays only in the matching article", { timeout: 16000 }, async () => {
+  await withFixture(fixture, async page => {
+    const request = Promise.withResolvers();
+    await page.context().route("https://t.me/**", route => request.resolve(route));
+    await page.route("**/*.mp4", () => {});
+    await select(page, "one");
+    const slow = await request.promise;
+    await page.keyboard.press("Enter");
+    const native = await page.locator("#article_dialog video").elementHandle();
+    await answer(slow, 1);
+    const player = page.locator("#article_dialog .kw-telegram-preview");
+    await player.waitFor();
+    assert.equal(await player.evaluate(v => v.paused), false);
+    assert.equal(await page.locator("#reader_pane video").count(), 0);
+    assert.deepEqual(await native.evaluate(v => [v.paused, v.autoplay, v.isConnected]), [true, false, false]);
+    await page.locator(".article_title_link").evaluate(a => { a.href = "https://t.me/fixture/2"; });
+    await player.waitFor({ state: "detached" });
+    assert.equal(await native.evaluate(v => v.isConnected), true);
+    assert.equal(await page.locator(".kw-telegram-preview").count(), 0);
+  });
+});
+
 test("rejects non-post URLs and leaves the original card on media failure", { timeout: 16000 }, async () => {
   await withFixture(fixture, async page => {
     const urls = [];

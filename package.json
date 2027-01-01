@@ -1,7 +1,7 @@
 {
   "name": "inoreader-autoplay-video-in-card-view",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "scripts": {
     "dev": "kw-userscript-harness dev",

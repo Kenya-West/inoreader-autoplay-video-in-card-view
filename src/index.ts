@@ -5,15 +5,30 @@ const selector = "#reader_pane.reader_pane_view_style_3 .ar.article_tile.article
 
 function selected() {
   if (document.hidden) return;
-  if (document.querySelector("#article_dialog")?.getClientRects().length) return;
   const card = document.querySelector(selector);
   if (!card?.querySelector(".article_video_div")) return;
   const box = card.querySelector<HTMLElement>(".article_tile_content_wraper .article_tile_picture");
   const post = postId(box?.closest("a[href]") ?? null);
-  if (box && post) return { box, post };
+  if (!box || !post) return;
+
+  const dialog = document.querySelector("#article_dialog");
+  if (dialog?.getClientRects().length) {
+    const article = postId(dialog.querySelector("a.article_title_link[href]"));
+    const slot = dialog.querySelector<HTMLVideoElement>(".article_content video");
+    if (slot && article === post) return { box, post, slot };
+    return;
+  }
+  // The overlay can be opening before the article contents are rendered.
+  if (!document.body.classList.contains("article-open")) return { box, post };
 }
 
-type Preview = { box: HTMLElement; post: string; player?: HTMLVideoElement; resize?: ResizeObserver };
+type Preview = {
+  box: HTMLElement;
+  post: string;
+  player?: HTMLVideoElement;
+  original?: HTMLVideoElement;
+  resize?: ResizeObserver;
+};
 let current: Preview | undefined;
 
 function stop(preview?: Preview) {
@@ -21,8 +36,10 @@ function stop(preview?: Preview) {
   preview.resize?.disconnect();
   const player = preview.player;
   if (!player) return;
+  preview.player = undefined;
   player.pause();
-  player.remove();
+  if (preview.original) player.replaceWith(preview.original);
+  else player.remove();
   player.removeAttribute("src");
   player.load();
 }
@@ -46,12 +63,38 @@ async function start(preview: Preview) {
   player.playsInline = true;
   player.preload = "metadata";
   player.volume = 0.6;
-  player.style.cssText = "position:absolute; object-fit:contain; background:black";
-  for (const type of ["mousedown", "click", "dblclick", "keydown"]) {
+  for (const type of ["mousedown", "click", "dblclick"]) {
     player.addEventListener(type, event => event.stopPropagation());
   }
+  player.addEventListener("keydown", event => {
+    if (event.key !== "Escape") event.stopPropagation();
+  });
   player.addEventListener("error", () => stop(preview), { once: true });
+  place(preview, active.slot);
+  player.src = src;
+  // If autoplay is blocked the native controls are still available.
+  if (!reducedMotion.matches) player.play().catch(() => {});
+}
+
+function place(preview: Preview, slot?: HTMLVideoElement) {
+  const { player, box } = preview;
+  if (!player || slot === player) return;
   const wrapper = box.closest<HTMLElement>(".article_tile_content_wraper")!;
+  if (!slot && player.parentElement === wrapper) return;
+
+  // Move the same player so time, sound and a manual pause survive Enter/Escape.
+  preview.resize?.disconnect();
+  if (preview.original) player.replaceWith(preview.original);
+  preview.original = slot;
+  if (slot) {
+    slot.autoplay = false;
+    slot.pause();
+    slot.replaceWith(player);
+    player.style.cssText = "display:block; max-width:100%; max-height:80vh; margin:auto; background:black";
+    return;
+  }
+
+  player.style.cssText = "position:absolute; object-fit:contain; background:black";
   const fit = () => {
     player.style.left = box.offsetLeft + "px";
     player.style.top = box.offsetTop + "px";
@@ -63,23 +106,24 @@ async function start(preview: Preview) {
   preview.resize = new ResizeObserver(fit);
   preview.resize.observe(box);
   wrapper.append(player);
-  player.src = src;
-  // If autoplay is blocked the native controls are still available.
-  if (!reducedMotion.matches) player.play().catch(() => {});
 }
 
 function refresh() {
   const next = selected();
-  if (current && next?.box === current.box && next.post === current.post) return;
+  if (current && next?.box === current.box && next.post === current.post) {
+    place(current, next.slot);
+    return;
+  }
   stop(current);
-  current = next;
+  current = next && { box: next.box, post: next.post };
   // A slow response from one card must never block a newer selection.
   if (current) start(current).catch(() => { /* Leave the original cover intact. */ });
 }
 
 new MutationObserver(records => {
   if (records.some(r => r.type === "childList" || (r.target instanceof Element &&
-      r.target.matches("#reader_pane, .ar, #article_dialog, .article_video_div, .article_tile_content_wraper > a")))) {
+      r.target.matches("body, #reader_pane, .ar, #article_dialog, #article_dialog_wrapper, " +
+        "#article_dialog_scroll_overlay, .article_title_link, .article_video_div, .article_tile_content_wraper > a")))) {
     refresh();
   }
 }).observe(document.body, { subtree: true, childList: true, attributeFilter: ["class", "href", "hidden", "style"] });

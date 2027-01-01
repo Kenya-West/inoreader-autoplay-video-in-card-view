@@ -20,4 +20,19 @@
       </div>
     </article>
   </main>
+  <script>
+    document.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        document.body.classList.add("article-open");
+        document.body.insertAdjacentHTML("beforeend", `
+          <div id="article_dialog_scroll_overlay"><div id="article_dialog">
+            <a class="article_title_link" href="https://t.me/fixture/1"></a>
+            <div class="article_content"><video autoplay muted><source src="/native.mp4"></video></div>
+          </div></div>`);
+      } else if (event.key === "Escape") {
+        document.querySelector("#article_dialog_scroll_overlay")?.remove();
+        document.body.classList.remove("article-open");
+      }
+    });
+  </script>
 </html>
