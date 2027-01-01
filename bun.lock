@@ -1,0 +1,19 @@
+{
+  "lockfileVersion": 1,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "inoreader-autoplay-video-in-card-view",
+      "devDependencies": {
+        "kw-userscript-harness": "0.1.0",
+      },
+    },
+  },
+  "packages": {
+    "kw-userscript-harness": ["kw-userscript-harness@0.1.0", "", { "dependencies": { "playwright-core": "1.64.1", "sourcemonkey": "0.6.0" }, "bin": { "kw-userscript-harness": "src/cli.ts" } }, "sha512-JKLDVnx/OpejjEEKtlTura6ERqq/411FReqN1eOAS6j5d10Ddj9gUzpNajsnvqsEWmZ0XNoUZTr9YZk9pElO3Q=="],
+
+    "playwright-core": ["playwright-core@1.64.1", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-BC4s8y6SEVA6Q1rSxZTto8hI1KUI3xXlHGZgvGqP4IqPdI/a6FX9H29IDNz7vKo9l21b6LfYosScPL6M3xxyDQ=="],
+
+    "sourcemonkey": ["sourcemonkey@0.6.0", "", { "dependencies": { "playwright-core": "^1.64.1" }, "peerDependencies": { "@playwright/test": ">=1.48.0" }, "optionalPeers": ["@playwright/test"], "bin": { "sm-dev": "lib/harness/launcher.js" } }, "sha512-Je2R768h2LLeElilN4hrjaZ1xci7shZWt2Y3G5nXk+DHIcBzY5Wj672UkiUwtqoMvvWOK782wS6y1g5P5SuepA=="],
+  }
+}

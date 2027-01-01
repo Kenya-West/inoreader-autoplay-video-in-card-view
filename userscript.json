@@ -1,0 +1,39 @@
+{
+  "name": "InoReader autoplay video in card view",
+  "namespace": "http://tampermonkey.net/",
+  "description": "Play videos from public Telegram posts on the selected card in Inoreader’s Cards view.",
+  "author": "Kenya-West",
+  "match": [
+    "https://*.inoreader.com/all_articles*",
+    "https://*.inoreader.com/feed*",
+    "https://*.inoreader.com/article*",
+    "https://*.inoreader.com/folder*",
+    "https://*.inoreader.com/starred*",
+    "https://*.inoreader.com/library*",
+    "https://*.inoreader.com/dashboard*",
+    "https://*.inoreader.com/web_pages*",
+    "https://*.inoreader.com/trending*",
+    "https://*.inoreader.com/commented*",
+    "https://*.inoreader.com/recent*",
+    "https://*.inoreader.com/search*",
+    "https://*.inoreader.com/channel*",
+    "https://*.inoreader.com/teams*",
+    "https://*.inoreader.com/pocket*",
+    "https://*.inoreader.com/liked*",
+    "https://*.inoreader.com/tag*",
+    "https://*.inoreader.com/annotated*",
+    "https://*.inoreader.com/saved*",
+    "https://*.inoreader.com/read_later*"
+  ],
+  "icon": "https://inoreader.com/favicon.ico?v=8",
+  "homepageURL": "https://github.com/Kenya-West/inoreader-autoplay-video-in-card-view",
+  "supportURL": "https://github.com/Kenya-West/inoreader-autoplay-video-in-card-view/issues",
+  "grant": [
+    "GM.xmlHttpRequest"
+  ],
+  "connect": [
+    "t.me"
+  ],
+  "license": "MIT",
+  "run-at": "document-idle"
+}
